@@ -16,15 +16,20 @@ app.post('/tryon', async (req, res) => {
   }
 
   try {
-    const response = await fetch('https://api.genlook.app/tryon/v1/generate', {
+    const response = await fetch('https://api.genlook.app/tryon/v1/try-on/sync', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'x-api-key': GENLOOK_KEY
       },
       body: JSON.stringify({
-        person_image: personImage,
-        product_image: garmentImage
+        products: [{
+          externalId: "item-" + Date.now(),
+          title: "Clothing item",
+          description: "Try-on item",
+          images: [{ source: { url: garmentImage } }]
+        }],
+        person: { image: { source: { url: personImage } } }
       })
     });
 
