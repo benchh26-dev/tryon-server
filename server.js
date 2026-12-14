@@ -4,12 +4,16 @@ const fetch = require('node-fetch');
 
 const app = express();
 app.use(cors());
-app.use(express.json({ limit: '10mb' }));
+app.use(express.json({ limit: '15mb' }));
 
 const GENLOOK_KEY = "gk_LAK0DgjX5USajCt7VYLEU71yIcwnTGnflL3EYUcdL4w";
 
 app.post('/tryon', async (req, res) => {
   const { personImage, garmentImage } = req.body;
+
+  if (!personImage || !garmentImage) {
+    return res.status(400).json({ error: "Потрібні personImage і garmentImage" });
+  }
 
   try {
     const response = await fetch('https://api.genlook.app/tryon/v1/generate', {
