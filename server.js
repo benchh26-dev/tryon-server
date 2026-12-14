@@ -1,12 +1,29 @@
 const express = require('express');
 const cors = require('cors');
 const fetch = require('node-fetch');
+const fs = require('fs');
+const path = require('path');
 
 const app = express();
 app.use(cors());
 app.use(express.json({ limit: '15mb' }));
+app.use('/uploads', express.static('uploads'));
+
+if (!fs.existsSync('uploads')) fs.mkdirSync('uploads');
 
 const GENLOOK_KEY = "gk_LAK0DgjX5USajCt7VYLEU71yIcwnTGnflL3EYUcdL4w";
+
+app.post('/upload', (req, res) => {
+  const { image } = req.body;
+  if (!image) return res.status(400).json({ error: "No image" });
+
+  const base64 = image.replace(/^data:image\/\w+;base64,/, '');
+  const filename = Date.now() + '.jpg';
+  fs.writeFileSync(path.join('uploads', filename), Buffer.from(base64, 'base64'));
+
+  const url = `https://tryon-server-za57.onrender.com/uploads/${filename}`;
+  res.json({ url });
+});
 
 app.post('/tryon', async (req, res) => {
   const { personImage, garmentImage } = req.body;
